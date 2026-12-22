@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07090c">
+<title>灰港档案 · GREYHARBOR FILES</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- 加载屏 -->
+  <div id="scr-loading" class="screen">
+    <div class="loading-box">
+      <div class="loading-title">灰港档案</div>
+      <div class="loading-sub">GREYHARBOR FILES · 雾在等你</div>
+      <div class="loading-bars">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="loading-note">正在调阅卷宗</div>
+    </div>
+  </div>
+
+  <!-- 主菜单 -->
+  <div id="scr-menu" class="screen hidden">
+    <div class="menu-bg"></div>
+    <div class="menu-box">
+      <div class="menu-cover">
+        <div class="casebar"><span>GREYHARBOR · FILE 00</span><span>市政异常事务署</span></div>
+        <div class="menu-title">灰港档案</div>
+        <div class="menu-sub">GREYHARBOR FILES</div>
+        <div class="menu-name">档案员：<b id="menu-name">未署名</b></div>
+        <div class="redact"></div>
+      </div>
+      <div class="menu-btns">
+        <button class="btn big" id="btn-start" data-glyph="archive">新开卷宗</button>
+        <button class="btn big" id="btn-continue" data-glyph="right" style="display:none">继续调查</button>
+        <button class="btn" id="btn-casebook" data-glyph="page">线索档案簿</button>
+        <button class="btn" id="btn-achieve" data-glyph="seal">成就徽章</button>
+        <button class="btn" id="btn-howto" data-glyph="info">玩法说明</button>
+        <button class="btn" id="btn-settings" data-glyph="gear">设置与存档</button>
+      </div>
+      <div class="menu-foot">
+        纯文字 · 推理 · 解密 · 五案三十卷
+        <div class="bars" id="menu-bars"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 档案柜（案件封面） -->
+  <div id="scr-chapters" class="screen hidden">
+    <div class="chapters-box">
+      <div class="lv-head">
+        <div class="lv-tag">GREYHARBOR ARCHIVES</div>
+        <h2>档案柜</h2>
+      </div>
+      <div id="chapter-list" class="chapter-list"></div>
+    </div>
+  </div>
+
+  <!-- 卷阅读（六卷角色视角） -->
+  <div id="scr-act" class="screen hidden">
+    <div id="read-head" class="read-head">
+      <div class="read-tag" id="read-tag">FILE 01-01</div>
+      <div class="read-title" id="read-title"></div>
+      <div class="read-role" id="read-role"></div>
+    </div>
+    <div id="read-body" class="read-body"></div>
+    <div id="read-foot" class="read-foot">
+      <button class="btn" id="btn-observe" data-glyph="eye">观察局面</button>
+      <button class="btn" id="btn-casebook-in" data-glyph="page">线索档案簿</button>
+    </div>
+  </div>
+
+  <!-- 现场搜索（观察局面）：黑底白字白框，白线下钻找线索 -->
+  <div id="scr-scene" class="screen hidden">
+    <div class="scene-head">
+      <div class="scene-tag" id="scene-tag">OBSERVE</div>
+      <div class="scene-title" id="scene-title"></div>
+      <div class="scene-hint" id="scene-hint">点击字幕框，逐层深入现场</div>
+    </div>
+    <div id="scene-body" class="scene-body"></div>
+    <div class="scene-foot" id="scene-foot">
+      <button class="btn" id="btn-scene-back" data-glyph="back">退回剧情</button>
+    </div>
+  </div>
+
+  <!-- 线索总结（原卷末小测） -->
+  <div id="scr-quiz" class="screen hidden">
+    <div class="puzzle-box">
+      <div class="casebar"><span id="qz-case">VOLUME SUMMARY</span><span>线索总结</span></div>
+      <div id="quiz-body" class="puzzle-body"></div>
+    </div>
+  </div>
+
+  <!-- 章末综合推理 -->
+  <div id="scr-verdict" class="screen hidden">
+    <div class="verdict-box">
+      <div class="casebar"><span id="vd-case">FINAL DEDUCTION</span><span>综合推理</span></div>
+      <div id="verdict-body" class="verdict-body"></div>
+    </div>
+  </div>
+
+  <!-- 线索档案簿（证物展示） -->
+  <div id="scr-casebook" class="screen hidden">
+    <div class="casebook-box">
+      <div id="casebook-body" class="casebook-body"></div>
+    </div>
+  </div>
+
+  <!-- 小节结算 -->
+  <div id="scr-result" class="screen hidden">
+    <div id="result-box" class="result-box"></div>
+  </div>
+
+  <!-- 结局演出 -->
+  <div id="scr-ending" class="screen hidden">
+    <div id="ending-body" class="ending-box"></div>
+  </div>
+
+  <!-- 战绩海报 -->
+  <div id="scr-poster" class="screen hidden">
+    <div class="poster-box">
+      <canvas id="poster-canvas"></canvas>
+      <div class="poster-btns">
+        <button class="btn big" id="btn-poster-save" data-glyph="down">保存海报</button>
+        <button class="btn big" id="btn-poster-copy" data-glyph="copy">复制分享文案</button>
+        <button class="btn" id="btn-poster-back" data-glyph="back">返回档案柜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 成就 -->
+  <div id="scr-achieve" class="screen hidden">
+    <div class="achieve-box">
+      <div class="lv-head">
+        <div class="lv-tag">MERIT ROLL</div>
+        <h2>成就徽章</h2>
+      </div>
+      <div id="achieve-body" class="achieve-body"></div>
+    </div>
+  </div>
+
+  <!-- 设置 -->
+  <div id="scr-settings" class="screen hidden">
+    <div class="settings-box">
+      <div class="lv-head"><div class="lv-tag">SETTINGS &amp; SAVE</div><h2>设置与存档</h2></div>
+      <div id="settings-body" class="settings-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<script src="js/data-world.js"></script>
+<script src="js/data-cases.js"></script>
+<script src="js/data-units.js"></script>
+<script src="js/save.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/flow.js"></script>
+<script src="js/poster.js"></script>
+<script>
+(function () {
+  /* 首次交互解锁音频（浏览器策略） */
+  function unlockAudio() {
+    GH.Audio.resume();
+    window.removeEventListener("pointerdown", unlockAudio);
+    window.removeEventListener("touchstart", unlockAudio);
+  }
+  window.addEventListener("pointerdown", unlockAudio);
+  window.addEventListener("touchstart", unlockAudio);
+
+  /* 静态图标一次性注入 */
+  GH.UI.mount(document);
+  var mb = document.getElementById("menu-bars");
+  if (mb) mb.innerHTML = GH.UI.bars("greyharbor-files-00", "");
+
+  GH.Flow.boot();
+
+  /* 海报按钮 */
+  var ps = document.getElementById("btn-poster-save");
+  if (ps) ps.onclick = function () { GH.Poster.save(); };
+  var pc = document.getElementById("btn-poster-copy");
+  if (pc) pc.onclick = function () { GH.Poster.copyText(); };
+  var pb = document.getElementById("btn-poster-back");
+  if (pb) pb.onclick = function () { GH.Flow.enterChapters(); };
+})();
+</script>
+</body>
+</html>
