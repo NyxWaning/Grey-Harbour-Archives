@@ -220,7 +220,9 @@ window.GH = window.GH || {};
     endBox.innerHTML = "铺垫结束。点击「观察局面」进入现场——从大环境开始，逐层深入，寻找线索。";
     body.appendChild(endBox);
 
-    // 底部按钮：观察局面 / 档案簿
+    // 底部按钮：返回 / 观察局面 / 档案簿
+    var ab = document.getElementById("btn-act-back");
+    if (ab) ab.onclick = function () { F.enterVolumes(); };
     var ob = document.getElementById("btn-observe");
     if (ob) {
       ob.style.display = "";
@@ -234,6 +236,9 @@ window.GH = window.GH || {};
   F.enterScene = function (v) {
     var sc = v.scene;
     if (!sc) { F.toast("本卷现场尚未布置，请先回卷宗", "lock"); return; }
+    // 本次搜索的临时收集（返回不保存，完成总结才入档）
+    F._sceneGot = [];
+    F._sceneDigs = [];
     F.show("scr-scene");
     var tag = document.getElementById("scene-tag");
     if (tag) tag.textContent = "OBSERVE · FILE " + String(F.chapter).padStart(2, "0") + "-" + String(F.vol + 1).padStart(2, "0");
@@ -247,8 +252,35 @@ window.GH = window.GH || {};
     updateSceneCount(sc);
 
     var back = document.getElementById("btn-scene-back");
-    if (back) back.onclick = function () { F.enterVol(F.volDef); };
+    if (back) back.onclick = function () { tryLeaveScene(); };
+    var stay = document.getElementById("btn-confirm-stay");
+    if (stay) stay.onclick = function () { document.getElementById("scene-confirm").classList.add("hidden"); };
+    var leave = document.getElementById("btn-confirm-leave");
+    if (leave) leave.onclick = function () { leaveScene(); };
   };
+
+  /* 返回确认：本次搜索的线索不保存 */
+  function tryLeaveScene() {
+    var got = F._sceneGot ? F._sceneGot.length : 0;
+    var digs = F._sceneDigs ? F._sceneDigs.length : 0;
+    var total = got + digs;
+    var box = document.getElementById("scene-confirm");
+    if (!box) { leaveScene(); return; }
+    var txt = document.getElementById("scene-confirm-text");
+    if (txt) {
+      txt.textContent = total > 0
+        ? "返回将不保存本次搜索到的 " + total + " 件线索与挖掘。确定离开现场？"
+        : "本次尚未找到任何线索。确定离开现场？";
+    }
+    box.classList.remove("hidden");
+  }
+
+  function leaveScene() {
+    document.getElementById("scene-confirm").classList.add("hidden");
+    F._sceneGot = [];
+    F._sceneDigs = [];
+    if (F.volDef) F.enterVol(F.volDef);
+  }
 
   function renderSceneNode(container, node, depth, sc) {
     var wrap = document.createElement("div");
@@ -291,13 +323,14 @@ window.GH = window.GH || {};
         if (open && GH.Audio) GH.Audio.pickup();
       };
     } else if (node.clue) {
-      // 叶子：点击入档 + 展开线索
+      // 叶子：找到线索（记入本次临时收集，返回不保存）
       box.onclick = function () {
-        var wasFound = GH.Save.get().clues.indexOf(node.clue) >= 0;
+        var isFound = GH.Save.get().clues.indexOf(node.clue) >= 0 || (F._sceneGot || []).indexOf(node.clue) >= 0;
         var openClue = box.classList.toggle("open");
         if (openClue) {
-          if (!wasFound) {
-            GH.Save.addClue(node.clue);
+          if (!isFound) {
+            F._sceneGot = F._sceneGot || [];
+            F._sceneGot.push(node.clue);
             box.classList.add("found");
             var c = findClue(node.clue);
             if (c) {
@@ -307,7 +340,7 @@ window.GH = window.GH || {};
           }
           updateSceneCount(sc);
         }
-        // 挖掘点
+        // 挖掘点（临时记录）
         box.querySelectorAll(".dig-label").forEach(function (dl, di) {
           dl.onclick = function (e) {
             e.stopPropagation();
@@ -317,10 +350,11 @@ window.GH = window.GH || {};
             if (txt.classList.contains("on")) return;
             txt.classList.add("on");
             row.style.display = "none";
-            if (GH.Save.addDig(did)) {
-              F.toast("挖掘成功 · " + dl.textContent, "dig");
-              if (GH.Audio) GH.Audio.puzzleOk();
-            }
+            if (GH.Save.hasDig(did) || (F._sceneDigs || []).indexOf(did) >= 0) return;
+            F._sceneDigs = F._sceneDigs || [];
+            F._sceneDigs.push(did);
+            F.toast("挖掘成功 · " + dl.textContent, "dig");
+            if (GH.Audio) GH.Audio.puzzleOk();
             updateSceneCount(sc);
           };
         });
@@ -345,7 +379,7 @@ window.GH = window.GH || {};
     countScene(sc.root, function (node) {
       if (!node.clue) return;
       total++;
-      if (d.clues.indexOf(node.clue) >= 0) got++;
+      if (d.clues.indexOf(node.clue) >= 0 || (F._sceneGot || []).indexOf(node.clue) >= 0) got++;
     });
     var el = document.getElementById("scene-count");
     if (!el) {
@@ -395,6 +429,16 @@ window.GH = window.GH || {};
     note.className = "quiz-note";
     note.textContent = "凭现场所得，回忆本卷脉络。选择你的判断，答案记入卷宗。";
     body.appendChild(note);
+    // 返回现场：未完成总结，本次搜索不保存
+    var qb = document.getElementById("btn-quiz-back");
+    if (qb) {
+      qb.style.display = "";
+      qb.onclick = function () {
+        F._sceneGot = [];
+        F._sceneDigs = [];
+        if (F.volDef) F.enterVol(F.volDef);
+      };
+    }
     var qs = v.quiz || [];
     var wrong = 0, answered = 0;
     qs.forEach(function (q, qi) {
@@ -438,6 +482,11 @@ window.GH = window.GH || {};
   /* ---------- 卷完成 ---------- */
   function volDone(perfect) {
     var d = GH.Save.get();
+    // 线索总结完成：本次搜索的线索正式入档
+    (F._sceneGot || []).forEach(function (cid) { GH.Save.addClue(cid); });
+    (F._sceneDigs || []).forEach(function (did) { GH.Save.addDig(did); });
+    F._sceneGot = [];
+    F._sceneDigs = [];
     var stats = d.caseStats["ch" + F.chapter] = d.caseStats["ch" + F.chapter] || { volDone: [], vdDone: false, cluesGot: 0, quizRight: 0, quizWrong: 0, vdRight: 0, vdWrong: 0 };
     if (stats.volDone.indexOf(F.vol) < 0) stats.volDone.push(F.vol);
     if (perfect) {
@@ -479,6 +528,10 @@ window.GH = window.GH || {};
     if (caseEl) caseEl.textContent = "FINAL DEDUCTION · " + cs.name;
     var body = document.getElementById("verdict-body");
     body.innerHTML = "";
+    var vb = document.getElementById("btn-vd-back");
+    if (vb) vb.onclick = function () { F.enterVolumes(); };
+    var vb2 = document.getElementById("btn-vd-back");
+    if (vb2) vb2.style.display = "";
     var intro = document.createElement("div");
     intro.className = "verdict-intro";
     intro.textContent = "六卷读完。现在指认这桩案件的真相：谁杀了" + cs.victim.name + "，为什么，以及哪件证据最直接。每答对一问，结案评级越高。";
