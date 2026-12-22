@@ -68,6 +68,7 @@
     </div>
     <div id="read-body" class="read-body"></div>
     <div id="read-foot" class="read-foot">
+      <button class="btn" id="btn-act-back" data-glyph="back">返回</button>
       <button class="btn" id="btn-observe" data-glyph="eye">观察局面</button>
       <button class="btn" id="btn-casebook-in" data-glyph="page">线索档案簿</button>
     </div>
@@ -84,6 +85,17 @@
     <div class="scene-foot" id="scene-foot">
       <button class="btn" id="btn-scene-back" data-glyph="back">退回剧情</button>
     </div>
+    <!-- 返回确认：不保存本次搜索 -->
+    <div id="scene-confirm" class="scene-confirm hidden">
+      <div class="scene-confirm-box">
+        <div class="scene-confirm-title">离开现场？</div>
+        <div class="scene-confirm-text" id="scene-confirm-text">返回将不保存本次搜索到的线索。</div>
+        <div class="scene-confirm-btns">
+          <button class="btn" id="btn-confirm-stay" data-glyph="check">留在现场</button>
+          <button class="btn" id="btn-confirm-leave" data-glyph="close">确认返回</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- 线索总结（原卷末小测） -->
@@ -91,6 +103,7 @@
     <div class="puzzle-box">
       <div class="casebar"><span id="qz-case">VOLUME SUMMARY</span><span>线索总结</span></div>
       <div id="quiz-body" class="puzzle-body"></div>
+      <button class="btn" id="btn-quiz-back" data-glyph="back">返回现场</button>
     </div>
   </div>
 
@@ -99,6 +112,7 @@
     <div class="verdict-box">
       <div class="casebar"><span id="vd-case">FINAL DEDUCTION</span><span>综合推理</span></div>
       <div id="verdict-body" class="verdict-body"></div>
+      <button class="btn" id="btn-vd-back" data-glyph="back">返回卷列表</button>
     </div>
   </div>
 
