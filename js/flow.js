@@ -315,6 +315,7 @@ window.GH = window.GH || {};
     else wrap.appendChild(box);
 
     if (node.children && node.children.length) {
+      box.classList.add("has-kids");
       var kids = document.createElement("div");
       kids.className = "schildren";
       kids.style.display = "none";
