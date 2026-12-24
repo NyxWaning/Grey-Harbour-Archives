@@ -47,7 +47,7 @@ window.GH = window.GH || {};
     var c = document.getElementById("btn-continue");
     if (c) c.onclick = function () { F.continueRun(); };
     var cb = document.getElementById("btn-casebook");
-    if (cb) cb.onclick = function () { F.openCasebook(); };
+    if (cb) cb.onclick = function () { F._casebookFrom = "menu"; F.openCasebook(); };
     var ac = document.getElementById("btn-achieve");
     if (ac) ac.onclick = function () { F.openAchieve(); };
     var ht = document.getElementById("btn-howto");
@@ -96,6 +96,12 @@ window.GH = window.GH || {};
       };
       list.appendChild(card);
     });
+    // 返回主菜单（档案柜从主菜单进入，返回即回主菜单）
+    var back = document.createElement("button");
+    back.className = "btn acts-back";
+    back.innerHTML = GH.UI.glyph("archive") + "返回主菜单";
+    back.onclick = function () { F.show("scr-menu"); };
+    list.appendChild(back);
   };
 
   function maxChapterUnlocked(d) {
@@ -229,7 +235,7 @@ window.GH = window.GH || {};
       ob.onclick = function () { F.enterScene(v); };
     }
     var cb = document.getElementById("btn-casebook-in");
-    if (cb) cb.onclick = function () { F.openCasebook(); };
+    if (cb) cb.onclick = function () { F._casebookFrom = "vol"; F.openCasebook(); };
   };
 
   /* ---------- 现场搜索（观察局面）：黑底白字白框，白线下钻 ---------- */
@@ -649,6 +655,12 @@ window.GH = window.GH || {};
       };
     }
     box.appendChild(next);
+    // 返回档案柜（结算从档案柜链路进入）
+    var backBtn = document.createElement("button");
+    backBtn.className = "btn";
+    backBtn.innerHTML = GH.UI.glyph("back") + "返回档案柜";
+    backBtn.onclick = function () { F.enterChapters(); };
+    box.appendChild(backBtn);
     GH.Save.save();
   }
 
@@ -795,7 +807,10 @@ window.GH = window.GH || {};
     var back = document.createElement("button");
     back.className = "btn";
     back.innerHTML = GH.UI.glyph("back") + "返回";
-    back.onclick = function () { F.enterChapters(); };
+    back.onclick = function () {
+      if (F._casebookFrom === "vol" && F.volDef) F.enterVol(F.volDef);
+      else F.show("scr-menu");
+    };
     body.appendChild(back);
   };
 
@@ -821,7 +836,7 @@ window.GH = window.GH || {};
     var back = document.createElement("button");
     back.className = "btn";
     back.innerHTML = GH.UI.glyph("back") + "返回";
-    back.onclick = function () { F.enterChapters(); };
+    back.onclick = function () { F.show("scr-menu"); };
     body.appendChild(back);
   };
 
@@ -929,6 +944,12 @@ window.GH = window.GH || {};
       "<b>五、评级</b>线索收集 40% + 卷末小测 30% + 综合推理 30%，C~SSS。五案评级与推理正确率决定结局。" +
       "<b>六、神秘人</b>神秘人（修女伊芙）渠道最多，她的卷里藏着别的角色看不到的暗线，多读几遍没有坏处。</div>";
     box.appendChild(howtoRow);
+    // 返回主菜单（设置从主菜单进入）
+    var back = document.createElement("button");
+    back.className = "btn";
+    back.innerHTML = GH.UI.glyph("back") + "返回";
+    back.onclick = function () { F.show("scr-menu"); };
+    box.appendChild(back);
   };
 
   /* ---------- Toast ---------- */
